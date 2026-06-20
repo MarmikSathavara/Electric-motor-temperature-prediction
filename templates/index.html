@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Electric Motor PM Temperature Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #3a7bd5;
+      --secondary-color: #3a6073;
+      --background-gradient: linear-gradient(to right, #3a6073, #3a7bd5);
+      --text-color: #333;
+      --light-text-color: #101010e1;
+      --card-background: rgba(255, 255, 255, 0.65);
+      --success-color: #28a745;
+      --success-hover-color: #218838;
+      --border-color: #ddd;
+      --background-image: url('/static/EC-Blog-Image20.jpg.webp'); /* Added for static folder */
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--background-image); /* Using background image */
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    header {
+      color: var(--light-text-color);
+      text-align: center;
+      padding: 20px 10px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      background: var(--card-background); /* Match form's background */
+      backdrop-filter: blur(10px); /* Match form's blur effect */
+      -webkit-backdrop-filter: blur(10px); /* For Safari compatibility */
+      border-radius: 20px; /* Match form's border radius */
+      border: 1px solid rgba(255, 255, 255, 0.18); /* Match form's border */
+      max-width: 800px; /* Match form's max-width */
+      margin: 0 auto; /* Center the header */
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37); /* Match form's shadow */
+    }
+    
+    header h1 {
+      font-size: 2.2rem;
+      margin: 10px 0;
+      font-weight: 700;
+    }
+
+    form {
+      max-width: 800px;
+      margin: 30px auto;
+      background: var(--card-background);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px 40px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 30px;
+    }
+
+    .form-group.full-width, button, .result {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 600;
+      color: var(--text-color);
+      font-size: 0.95rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      box-sizing: border-box;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--success-color);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--success-hover-color);
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      background-color: #5cb85c;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: var(--light-text-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result {
+  text-align: center;
+  margin-top: 20px;
+  margin-bottom: 40px; /* Added to create spacing below result box */
+  font-size: 1.5rem;
+  font-weight: 600;
+  background-color: #ffffffd1;
+  color: #030303;
+  border: 2px solid #b2ebf2;
+  padding: 15px;
+  border-radius: 12px;
+  transition: opacity 0.5s ease-in-out;
+  opacity: 0;
+  min-height: 20px;
+}
+
+footer {
+  text-align: center;
+  margin-top: 80px; /* Increased to create spacing from result box */
+  padding: 10px 20px; /* Adjusted padding for a smaller box */
+  font-size: 0.9rem;
+  color: var(--light-text-color);
+  background: var(--card-background); /* Match form's background */
+  backdrop-filter: blur(10px); /* Match form's blur effect */
+  -webkit-backdrop-filter: blur(10px); /* For Safari compatibility */
+  border-radius: 20px; /* Match form's border radius */
+  border: 1px solid rgba(255, 255, 255, 0.18); /* Match form's border */
+  max-width: 300px; /* Smaller width for footer box */
+  margin: 0 auto; /* Center the footer */
+  box-shadow: 0 4px 16px 0 rgba(31, 38, 135, 0.37); /* Lighter shadow for smaller box */
+}
+
+    @media (max-width: 600px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+      header {
+        max-width: 100%; /* Ensure header adjusts on small screens */
+      }
+      footer {
+        max-width: 100%; /* Ensure footer adjusts on small screens */
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Electric Motor PM Temperature Predictor</h1>
+  </header>
+
+  <form id="predictionForm">
+    <div class="form-group">
+      <label for="u_q">🔌 u<sub>q</sub> (V)</label>
+      <input type="number" id="u_q" name="u_q" step="any" required value="0.5">
+    </div>
+    <div class="form-group">
+      <label for="u_d">🔌 u<sub>d</sub> (V)</label>
+      <input type="number" id="u_d" name="u_d" step="any" required value="0.1">
+    </div>
+    <div class="form-group">
+      <label for="i_q">⚡ i<sub>q</sub> (A)</label>
+      <input type="number" id="i_q" name="i_q" step="any" required value="5.0">
+    </div>
+    <div class="form-group">
+      <label for="i_d">⚡ i<sub>d</sub> (A)</label>
+      <input type="number" id="i_d" name="i_d" step="any" required value="-2.0">
+    </div>
+    <div class="form-group">
+      <label for="motor_speed">🚀 Motor Speed (RPM)</label>
+      <input type="number" id="motor_speed" name="motor_speed" step="any" required value="1800">
+    </div>
+    <div class="form-group">
+      <label for="torque">🔧 Torque (Nm)</label>
+      <input type="number" id="torque" name="torque" step="any" required value="10.0">
+    </div>
+    <div class="form-group">
+      <label for="coolant">❄️ Coolant (°C)</label>
+      <input type="number" id="coolant" name="coolant" step="any" required value="45.0">
+    </div>
+    <div class="form-group">
+      <label for="ambient">🌡️ Ambient (°C)</label>
+      <input type="number" id="ambient" name="ambient" step="any" required value="30.0">
+    </div>
+    <div class="form-group">
+      <label for="stator_winding">🌡️ Stator Winding (°C)</label>
+      <input type="number" id="stator_winding" name="stator_winding" step="any" required value="60.0">
+    </div>
+    <div class="form-group">
+      <label for="stator_yoke">🌡️ Stator Yoke (°C)</label>
+      <input type="number" id="stator_yoke" name="stator_yoke" step="any" required value="55.0">
+    </div>
+    <div class="form-group">
+      <label for="stator_tooth">🌡️ Stator Tooth (°C)</label>
+      <input type="number" id="stator_tooth" name="stator_tooth" step="any" required value="50.0">
+    </div>
+    <button type="submit" id="predictButton">
+      <span class="spinner" id="spinner"></span>
+      <span>Predict Temperature!</span>
+    </button>
+  </form>
+
+  <div id="resultContainer" style="max-width: 800px; margin: auto;">
+    <div class="result" id="resultBox"></div>
+  </div>
+
+  <footer>
+    🎓 Powered by Hemen, Marmik & Jay 
+  </footer>
+
+  <script>
+    document.getElementById("predictionForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+      
+      const button = document.getElementById("predictButton");
+      const spinner = document.getElementById("spinner");
+      const resultBox = document.getElementById("resultBox");
+
+      spinner.style.display = 'block';
+      button.disabled = true;
+      resultBox.style.opacity = 0;
+
+      const formData = {
+        u_q: parseFloat(document.getElementById("u_q").value),
+        u_d: parseFloat(document.getElementById("u_d").value),
+        i_q: parseFloat(document.getElementById("i_q").value),
+        i_d: parseFloat(document.getElementById("i_d").value),
+        motor_speed: parseFloat(document.getElementById("motor_speed").value),
+        torque: parseFloat(document.getElementById("torque").value),
+        coolant: parseFloat(document.getElementById("coolant").value),
+        ambient: parseFloat(document.getElementById("ambient").value),
+        stator_winding: parseFloat(document.getElementById("stator_winding").value),
+        stator_yoke: parseFloat(document.getElementById("stator_yoke").value),
+        stator_tooth: parseFloat(document.getElementById("stator_tooth").value)
+      };
+
+      for (const [key, value] of Object.entries(formData)) {
+        if (isNaN(value)) {
+          resultBox.innerText = `⚠️ Invalid input for ${key}. Please enter a valid number.`;
+          spinner.style.display = 'none';
+          button.disabled = false;
+          resultBox.style.opacity = 1;
+          return;
+        }
+      }
+
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        resultBox.innerText = ` Predicted PM Temperature: ${data.predicted_pm_temp.toFixed(2)} °C`;
+      } catch (error) {
+        console.error("Prediction Error:", error);
+        resultBox.innerText = `⚠️ Prediction failed: ${error.message}`;
+      } finally {
+        spinner.style.display = 'none';
+        button.disabled = false;
+        resultBox.style.opacity = 1;
+      }
+    });
+  </script>
+</body>
+</html>
